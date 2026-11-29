@@ -48,6 +48,18 @@ def resolve_precision(requested: str) -> str:
     return requested
 
 
+def check_master_weights(model: Any) -> None:
+    """Refuse to train unless every trainable parameter is fp32."""
+    import torch
+
+    off = sorted({str(p.dtype) for p in model.parameters() if p.dtype != torch.float32})
+    if off:
+        raise RuntimeError(
+            f"Trainable weights in {off}: full fine-tuning needs fp32 master weights "
+            "(mixed precision is set by hardware.precision)."
+        )
+
+
 def train_seq2seq(
     cfg: DictConfig,
     train: Sequence[Record],
@@ -73,12 +85,18 @@ def train_seq2seq(
     if run_dir.exists():
         raise FileExistsError(f"{run_dir} exists; every run gets a new directory.")
     precision = resolve_precision(cfg.env.hardware.precision)  # fail before creating anything
-    run_dir.mkdir(parents=True)
     sft = cfg.sft
     set_seed(seed)
 
     tokenizer = AutoTokenizer.from_pretrained(cfg.model.name, revision=cfg.model.revision)
-    model = AutoModelForSeq2SeqLM.from_pretrained(cfg.model.name, revision=cfg.model.revision)
+    # Master weights in fp32; hardware.precision only sets autocast. transformers 5 loads a
+    # checkpoint in its *stored* dtype by default, and facebook/bart-large is stored in fp16:
+    # AdamW on fp16 weights diverges (docs/FINDINGS.md, 2026-11-30).
+    model = AutoModelForSeq2SeqLM.from_pretrained(
+        cfg.model.name, revision=cfg.model.revision, dtype=torch.float32
+    )
+    check_master_weights(model)
+    run_dir.mkdir(parents=True)
 
     def encode(batch: dict[str, list[str]]) -> dict[str, Any]:
         enc = tokenizer(
@@ -147,6 +165,7 @@ def train_seq2seq(
         "lr": lr,
         "seed": seed,
         "precision": precision,
+        "weights_dtype": "float32",
         "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else None,
         "best_eval_loss": trainer.state.best_metric,
         "best_checkpoint_step": trainer.state.best_model_checkpoint,

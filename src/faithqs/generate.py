@@ -51,7 +51,10 @@ def load_for_generation(
         source = checkpoint or model_cfg.name
         kwargs = {} if checkpoint else {"revision": model_cfg.revision}
         tokenizer = AutoTokenizer.from_pretrained(source, **kwargs)
-        model = AutoModelForSeq2SeqLM.from_pretrained(source, **kwargs)
+        # explicit dtype: transformers 5 would otherwise keep the stored one (fp16 for BART)
+        model = AutoModelForSeq2SeqLM.from_pretrained(
+            source, dtype=modeling.torch_dtype(model_cfg.dtype), **kwargs
+        )
     else:
         tokenizer = modeling.load_tokenizer(model_cfg)
         if checkpoint:

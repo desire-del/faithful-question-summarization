@@ -2,7 +2,8 @@
 
 It fails in a few minutes, with a readable reason, on what would otherwise break a protocol
 run later: no GPU, a GPU without the environment's precision (T4 without native bf16), a
-torchvision built for another torch, or any training / generation / metric error. It also
+torchvision built for another torch, weights not upcast to fp32 from an fp16 checkpoint (as
+facebook/bart-large is stored), or any training / generation / metric error. It also
 downloads and caches every metric model (BERTScore, SummaC, the jargon extractor).
 
     python scripts/preflight.py --env colab
@@ -49,6 +50,7 @@ def main() -> int:
         json.dumps(
             {
                 "precision": result["train"]["precision"],
+                "weights_dtype": result["train"]["weights_dtype"],
                 "peak_gpu_gb": result["train"]["peak_gpu_gb"],
                 "metrics": sorted(overall),
             },

@@ -86,13 +86,33 @@ def pipeline(
     include: Sequence[str] = score.ALL_METRICS,
     config_dir: Path = config.DEFAULT_CONFIG_DIR,
 ) -> dict[str, Any]:
-    """Tiny SFT -> generation -> scoring under ``env``; returns the paths and the summary."""
+    """Tiny SFT -> generation -> scoring under ``env``; returns the paths and the summary.
+
+    The tiny checkpoint is first re-saved in fp16, like facebook/bart-large: training must
+    still start from fp32 master weights (transformers 5 keeps the stored dtype by default).
+    """
+    import torch
+    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
     train, dev, data_dir, manifest = _tiny_splits(workdir)
+    tiny = config.compose(env, "tiny_bart", config_dir=config_dir).model
+    fp16_checkpoint = workdir / "tiny-fp16"
+    AutoModelForSeq2SeqLM.from_pretrained(
+        tiny.name, revision=tiny.revision, dtype=torch.float16
+    ).save_pretrained(fp16_checkpoint)
+    AutoTokenizer.from_pretrained(tiny.name, revision=tiny.revision).save_pretrained(
+        fp16_checkpoint
+    )
     cfg = config.compose(
         env,
         "tiny_bart",
         extra=[config_dir / "sft" / "bart_large.yaml"],
-        overrides=["sft.batch_size=4", "sft.max_source_tokens=64"],
+        overrides=[
+            "sft.batch_size=4",
+            "sft.max_source_tokens=64",
+            f"model.name={fp16_checkpoint}",
+            "model.revision=null",
+        ],
         config_dir=config_dir,
     )
     run_dir = workdir / "run"
@@ -114,6 +134,7 @@ def pipeline(
         predictions, "dev", data_dir=data_dir, manifest=manifest, include=include
     )
     return {
+        "fp16_checkpoint": fp16_checkpoint,
         "run_dir": run_dir,
         "predictions": predictions,
         "data_dir": data_dir,

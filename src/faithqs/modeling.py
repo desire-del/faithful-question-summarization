@@ -18,7 +18,7 @@ DEV_USER_TEMPLATE = (
 )
 
 
-def _dtype(name: str) -> Any:
+def torch_dtype(name: str) -> Any:
     import torch
 
     return {"bfloat16": torch.bfloat16, "float16": torch.float16, "float32": torch.float32}[name]
@@ -50,12 +50,12 @@ def load_causal_lm(model_cfg: DictConfig, load_in_4bit: bool = False, **kwargs: 
         kwargs["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
-            bnb_4bit_compute_dtype=_dtype("bfloat16"),
+            bnb_4bit_compute_dtype=torch_dtype("bfloat16"),
         )
     return AutoModelForCausalLM.from_pretrained(
         model_cfg.name,
         revision=model_cfg.revision,
-        dtype=_dtype(model_cfg.dtype),
+        dtype=torch_dtype(model_cfg.dtype),
         **kwargs,
     )
 

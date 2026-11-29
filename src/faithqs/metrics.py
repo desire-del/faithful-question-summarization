@@ -56,15 +56,26 @@ def bertscore(
     import bert_score
 
     scorer = cached(f"bertscore:{device}", lambda: bert_score.BERTScorer(lang="en", device=device))
-    _, _, f1 = scorer.score(list(predictions), list(references), verbose=False)
+    # bert-score scores an empty candidate 0, but encodes it with a tokenizer method that
+    # transformers 5 removed (crash). Empty pairs are therefore scored 0 here, as the package does.
+    pairs = list(zip(predictions, references, strict=True))
+    keep = [i for i, (p, r) in enumerate(pairs) if p.strip() and r.strip()]
+    scores = [0.0] * len(pairs)
+    if keep:
+        _, _, f1 = scorer.score(
+            [pairs[i][0] for i in keep], [pairs[i][1] for i in keep], verbose=False
+        )
+        for i, value in zip(keep, f1, strict=True):
+            scores[i] = float(value)
     config = {
         "package": "bert-score",
         "version": bert_score.__version__,
         "lang": "en",
         "model": scorer.model_type,
         "layer": scorer.num_layers,
+        "empty_pairs_scored_zero": len(pairs) - len(keep),
     }
-    return [float(x) for x in f1], config
+    return scores, config
 
 
 def copy_ratio(prediction: str, source: str, n: int = 4) -> float:

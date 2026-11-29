@@ -71,17 +71,32 @@ def predict_and_score(cfg, run_dir: Path, split: str, decoding: str, records) ->
     return score.score_file(path, split, DATA_DIR, MANIFEST, ledger=LEDGER)
 
 
+def set_aside(run_dir: Path, reason: str) -> None:
+    """Keep an unusable run (never delete it) under a name the protocol and archive ignore."""
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    aside = run_dir.with_name(f"{run_dir.name}.discarded-{reason}-{stamp}")
+    run_dir.rename(aside)
+    print(f"[protocol] {run_dir} set aside ({reason}): {aside}")
+
+
+def reusable(run_dir: Path) -> bool:
+    """A finished run trained with fp32 master weights (runs from before that fix diverged)."""
+    manifest = run_dir / "run_manifest.json"
+    return (
+        (run_dir / "model").exists()
+        and manifest.exists()
+        and (json.loads(manifest.read_text()).get("weights_dtype") == "float32")
+    )
+
+
 def train_one(cfg, tag: str, lr: float, seed: int) -> Path:
     """Train, or reuse a finished run (the protocol can be resumed after an interruption)."""
     run_dir = Path(cfg.env.paths.runs_dir) / run_name(tag, lr, seed)
-    if (run_dir / "model").exists():
+    if reusable(run_dir):
         print(f"[protocol] reusing finished run {run_dir}")
         return run_dir
-    if run_dir.exists():  # interrupted run: keep it aside (never delete), then retrain
-        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-        aside = run_dir.with_name(f"{run_dir.name}.incomplete-{stamp}")
-        run_dir.rename(aside)
-        print(f"[protocol] {run_dir} has no saved model (interrupted run): moved to {aside}")
+    if run_dir.exists():
+        set_aside(run_dir, "fp16-weights" if (run_dir / "model").exists() else "incomplete")
     train_sft.train_seq2seq(
         cfg,
         data.load_split("train", DATA_DIR, MANIFEST),

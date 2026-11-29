@@ -58,3 +58,26 @@
   n'est pas un objectif pertinent en soi. On rapportera toujours SummaC **avec** le taux de recopie et la baseline de recopie
   comme repère. **Décision du 2026-11-27 : le critère SummaC est retiré de H4** (PROTOCOL §8), avant tout résultat de nos systèmes.
 
+
+## 2026-11-30 : sous transformers 5, BART-large s'entraîne en fp16 sans prévenir, et diverge
+- Première recherche du taux d'apprentissage sur Colab (L4, bf16) : la loss d'entraînement **monte** dès les premiers pas
+  (2,98 → 23,7 → 94 à lr = 1e-5 ; jusqu'à 1 400 à 3e-5), ROUGE-L dev = 0,05. Les deux runs sont écartés, gardés sur Drive comme
+  preuve. **Le test n'a pas été touché** (registre vide).
+- Cause : le checkpoint figé de `facebook/bart-large` est stocké en **fp16** (`HalfStorage` dans `pytorch_model.bin`, 1,02 Go),
+  et transformers 5 charge par défaut un modèle dans son dtype de stockage (`dtype="auto"`, contre fp32 en 4.x). AdamW
+  travaille alors sur des poids fp16. L'autocast bf16 ne change que les calculs, pas les poids.
+- Expérience contrôlée (même code `train_sft`, mêmes données, lr = 1e-5, BART-base, 40 pas) :
+
+  | Checkpoint | Loss tous les 10 pas | Loss dev |
+  |---|---|---|
+  | fp32 | 3,36 → 2,23 → 2,03 → 1,90 | 2,09 |
+  | fp16, avant correctif | 44 → 49 → 43 → 35 | 33,8 |
+  | fp16, après correctif | 3,36 → 2,23 → 2,03 → 1,90 | 2,09 |
+
+- Correctif : poids maîtres chargés explicitement en fp32, et entraînement refusé si un poids entraînable n'est pas en fp32
+  (`train_sft.check_master_weights`). La vérification préalable (`scripts/preflight.py`) entraîne désormais un BART minuscule
+  réenregistré en fp16, pour reproduire ce piège.
+- Effet secondaire : le modèle cassé a produit un résumé vide, et `bert-score` 0.3.13 plante sur une chaîne vide sous
+  transformers 5. Les paires vides reçoivent désormais 0, la convention du paquet lui-même.
+- Pour le rapport : une reproduction de la littérature sous transformers 5 peut échouer silencieusement pour cette raison.
+  La loss qui monte dès le début, et non une instabilité tardive, est la signature à reconnaître.
