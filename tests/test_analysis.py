@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from faithqs import analysis
 
 
@@ -102,7 +104,7 @@ def test_load_system_joins_predictions_and_scores(tmp_path: Path) -> None:
 
 
 def test_best_mask_directions_and_groups() -> None:
-    import pandas as pd
+    pd = pytest.importorskip("pandas")
 
     idx = pd.MultiIndex.from_tuples(
         [("beam4", "all"), ("greedy", "all"), ("beam4", "x"), ("greedy", "x")],
