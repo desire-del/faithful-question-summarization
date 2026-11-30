@@ -99,3 +99,27 @@ def test_load_system_joins_predictions_and_scores(tmp_path: Path) -> None:
             "rougeL": 0.5,
         }
     ]
+
+
+def test_best_mask_directions_and_groups() -> None:
+    import pandas as pd
+
+    idx = pd.MultiIndex.from_tuples(
+        [("beam4", "all"), ("greedy", "all"), ("beam4", "x"), ("greedy", "x")],
+        names=["decoding", "dataset"],
+    )
+    t = pd.DataFrame(
+        {
+            "rougeL": [0.41, 0.40, 0.30, 0.31],
+            "hr": [0.11, 0.12, 0.12, 0.12],
+            "length_words": [8.5, 9.0, 8.0, 9.9],
+            "summac": [0.1, 0.2, 0.3, 0.4],
+        },
+        index=idx,
+    )
+    m = analysis.best_mask(t, group_level="dataset", target_length=9.6)
+    assert list(m.rougeL) == [True, False, False, True]
+    assert list(m.hr) == [True, False, False, False]  # tie in group "x": nothing marked
+    assert list(m.length_words) == [False, True, False, True]
+    assert not m.summac.any()
+    assert analysis.with_arrow("hr") == "hr ↓" and analysis.with_arrow("id") == "id"

@@ -36,6 +36,61 @@ def category(label: str) -> str:
     return CATEGORIES.get(label.upper(), "context")
 
 
+# --------------------------------------------------------------------------- table display
+
+# Comparison direction of each metric: higher is better, lower is better, closest to the
+# expert length, or descriptive only (SummaC rewards copying on this task, see METRICS.md).
+DIRECTION = {
+    "rouge1": "↑",
+    "rouge2": "↑",
+    "rougeL": "↑",
+    "bertscore": "↑",
+    "jr": "↑",
+    "format_ok": "↑",
+    "lt": "↓",
+    "hr": "↓",
+    "copy_ratio": "↓",
+    "rougeL_std_seeds": "↓",
+    "length_words": "≈ réf.",
+    "summac": "(descriptif)",
+}
+
+
+def with_arrow(metric: str) -> str:
+    """Column label with its comparison direction, e.g. "rougeL ↑"."""
+    return f"{metric} {DIRECTION[metric]}" if metric in DIRECTION else metric
+
+
+def best_mask(
+    table: Any, group_level: str | None = None, target_length: float | None = None
+) -> Any:
+    """Boolean frame: True where a value is the best of its column (within each index group).
+
+    "↑" -> max, "↓" -> min, "≈ réf." -> closest to ``target_length``; descriptive or unknown
+    metrics are never marked.
+    """
+    import pandas as pd
+
+    mask = pd.DataFrame(False, index=table.index, columns=table.columns)
+    groups = table.groupby(level=group_level).groups.values() if group_level else [table.index]
+    for col in table.columns:
+        direction = DIRECTION.get(col)
+        for idx in groups:
+            values = table.loc[idx, col].astype(float)
+            if direction == "↑":
+                best = values == values.max()
+            elif direction == "↓":
+                best = values == values.min()
+            elif direction == "≈ réf." and target_length is not None:
+                gap = (values - target_length).abs()
+                best = gap == gap.min()
+            else:
+                continue
+            if len(values) > 1 and not best.all():  # a tie everywhere marks nothing
+                mask.loc[idx, col] = best
+    return mask
+
+
 # --------------------------------------------------------------------------- question intents
 
 # Priority order: the first match is the primary intent. Patterns target summaries (short,
