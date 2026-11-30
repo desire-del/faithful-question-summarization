@@ -35,6 +35,10 @@ eval = [
 faithqs = "faithqs.cli:app"
 
 [dependency-groups]
+analysis = [
+    "ipykernel>=7.4.0",
+    "nbconvert>=7.17.2",
+]
 dev = [
     "pytest>=8.4",
     "ruff>=0.12",
@@ -50,6 +54,10 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# analysis notebooks: long f-strings in printed tables, compact plotting lines
+"notebooks/**/*.ipynb" = ["E501", "E702", "E731", "E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

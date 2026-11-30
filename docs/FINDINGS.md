@@ -119,3 +119,17 @@
   nerve disorder » à « nerve disorder »). Leur perte est invisible pour la récompense. L'annotation humaine (critère « contexte
   critique perdu ») doit le mesurer.
 - Preuve : `docs/EXTRACTOR.md`, section « Vérification sur des résumés ».
+
+## 2026-11-30 : l'erreur principale de BART n'est pas le jargon, c'est le focus
+- Analyse d'erreurs sur le dev (150 questions, 3 seeds, greedy) : `notebooks/analysis/01_bart_error_analysis.ipynb`.
+  Le test n'est analysé qu'en agrégé, pour ne pas orienter les phases suivantes d'après lui.
+- **Gabarit** : 39 % des résumés commencent par « What are the treatments » (9 % des références) ; 13 % de débuts distincts
+  contre 75 % chez les experts. **Focus** : 34 % des prédictions n'ont aucune intention commune avec la référence (ROUGE-L
+  0,27 contre 0,46). Les questions fermées (11 % des références) ne sont presque jamais reproduites (0,2 %).
+- **Jargon** : 50 % des prédictions gardent tout le jargon essentiel. Le modèle garde la maladie et perd l'acte ou l'examen
+  visé (27 actes perdus sur 27, 22 examens sur 27). 52 % des termes perdus ont été introduits par l'expert (normalisation,
+  acronyme développé) : ce ne sont pas des oublis.
+- **HR surestime les hallucinations** : parmi les termes « inventés », 27 % figurent mot pour mot dans la question
+  (l'extracteur les y a ratés) et 34 % sont des variantes d'un mot de la question.
+- Conséquences : la récompense R ne voit ni le focus ni le gabarit ; HR doit accepter un terme présent dans le texte de la
+  question avant tout entraînement avec R (correctif proposé, à décider).
