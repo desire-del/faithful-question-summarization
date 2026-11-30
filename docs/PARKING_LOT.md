@@ -20,6 +20,7 @@
 | LLM-as-judge | L'annotation humaine joue ce rôle ; **à ajouter si on est en avance après la phase 5** |
 | Récompense sans référence (jargon de la source seulement) | Un 2ᵉ axe de récompense |
 | Correspondance par concept UMLS (synonymes) | On garde volontairement la forme des termes |
+| Étendre l'extracteur aux qualificatifs (prenatal, autoimmune, groupes d'âge) | Angle mort mesuré le 2026-11-30 (EXTRACTOR.md) ; changer l'extracteur maintenant casserait la comparabilité avec la sélection pré-enregistrée |
 | Audit de contamination | Secondaire |
 | Données synthétiques | Une autre question (lien avec GroundedDistill) |
 | Questions de patients en français | Projet à part |

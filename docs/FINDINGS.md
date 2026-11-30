@@ -111,3 +111,11 @@
   JR reste indulgent, puisque l'extracteur a un rappel de 0,63.
 - Preuves : `results/phase1_bart/` (manifestes, prédictions, scores par exemple), `reports/sft/bart_lr_selection.json`,
   `reports/sft/bart_dev.md`, `reports/sft/bart_test_reproduction.json`, `reports/test_ledger.jsonl`.
+
+## 2026-11-30 : sur des résumés, l'extracteur de jargon est plus fiable que sur des questions, avec un angle mort
+- Sur 30 résumés de référence du dev : précision 0,92, rappel 0,77 (contre 0,87 et 0,63 sur les questions CHQA). Pré-annotation
+  par Claude, relue et validée par l'auteur.
+- Angle mort : les qualificatifs hors du span détecté (« prenatal genetic testing » réduit à « genetic testing », « autoimmune
+  nerve disorder » à « nerve disorder »). Leur perte est invisible pour la récompense. L'annotation humaine (critère « contexte
+  critique perdu ») doit le mesurer.
+- Preuve : `docs/EXTRACTOR.md`, section « Vérification sur des résumés ».

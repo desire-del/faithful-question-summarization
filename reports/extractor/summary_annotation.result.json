@@ -1,0 +1,36 @@
+{
+  "check": "extractor_on_summaries",
+  "extractor": "openmed_plus_procedures",
+  "n_summaries": 30,
+  "detected": 50,
+  "false_positives": 4,
+  "missed": 14,
+  "precision": 0.92,
+  "recall": 0.767,
+  "provenance": {
+    "timestamp_utc": "2026-11-30T01:11:55+00:00",
+    "git": {
+      "commit": "0bfa8a4a3d3b7ac4d6f97aa2ffc6fd83eb9d6fd3",
+      "dirty": true
+    },
+    "config_hash": null,
+    "python": "3.12.13",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "packages": {
+      "faithqs": "0.0.1",
+      "torch": "2.15.0",
+      "transformers": "5.24.1",
+      "trl": "1.19.0",
+      "peft": "0.22.0",
+      "accelerate": "1.16.0",
+      "vllm": null
+    },
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "count": 1,
+      "memory_gb": 6.0,
+      "cuda": "13.2",
+      "bf16": true
+    }
+  }
+}
