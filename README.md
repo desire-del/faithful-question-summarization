@@ -1,6 +1,6 @@
 # Faithful Medical Question Summarization
 
-> **Status: phase 1 (data, evaluation, BART anchor).** No results yet. Research use only, not a clinical tool.
+> **Status: phase 1.** BART anchor reproduced; flagship bake-off pending. Research use only, not a clinical tool.
 
 Can post-training with a reward that penalizes **lost medical jargon** teach LLMs to keep the
 medical terms that matter when summarizing consumer health questions, without hallucinating or
@@ -16,6 +16,11 @@ Methods: SFT (LoRA / full), best-of-N, DPO and GRPO with a jargon-preservation r
 ROUGE, BERTScore, SummaC and blinded human annotation.
 
 ## Early findings (details in [FINDINGS](docs/FINDINGS.md))
+- **BART-large reproduces the MEDIQA 2021 reference**: test ROUGE-L 0.289 ± 0.006 (3 seeds) vs 0.293 reported by
+  FocusMed. Its BERTScore and SummaC cannot be compared: FocusMed does not specify their configuration, and its
+  released code does not compute them. BART keeps 47% of the essential jargon on test: the room the reward targets.
+- Under transformers 5, `facebook/bart-large` (stored in fp16) is trained on fp16 weights unless the dtype is forced:
+  the loss rises from the first steps. Training now refuses non-fp32 master weights.
 - 2 of the 100 official MEDIQA 2021 test questions appear verbatim in MeQSum, the official training set.
   We remove them from training.
 - Under transformers 5, a naive SummaC-ZS re-implementation silently drifts from the reference package

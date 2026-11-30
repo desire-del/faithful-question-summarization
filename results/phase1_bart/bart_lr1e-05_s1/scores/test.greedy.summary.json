@@ -1,0 +1,84 @@
+{
+  "predictions": "/content/faithqs-runs/bart_lr1e-05_s1/predictions/test.greedy.jsonl",
+  "config": {
+    "split": "test",
+    "metrics": [
+      "rouge",
+      "bertscore",
+      "summac",
+      "jargon",
+      "copy"
+    ],
+    "bertscore": {
+      "package": "bert-score",
+      "version": "0.3.12",
+      "lang": "en",
+      "model": "roberta-large",
+      "layer": 17,
+      "empty_pairs_scored_zero": 0
+    },
+    "summac": {
+      "model": "tals/albert-xlarge-vitaminc-mnli",
+      "revision": "3082ba54344bd9ddada2be1c5e9b4131721d2a5d"
+    },
+    "extractor": "openmed_plus_procedures"
+  },
+  "overall": {
+    "rouge1": {
+      "mean": 0.32778322069638116,
+      "ci95_low": 0.29437779767818734,
+      "ci95_high": 0.36150023628483263
+    },
+    "rouge2": {
+      "mean": 0.1190279757995874,
+      "ci95_low": 0.09355476208572833,
+      "ci95_high": 0.14574991120919087
+    },
+    "rougeL": {
+      "mean": 0.29573091626667364,
+      "ci95_low": 0.2636193678820319,
+      "ci95_high": 0.3287276344350138
+    },
+    "bertscore": {
+      "mean": 0.911918683052063,
+      "ci95_low": 0.9065565276741981,
+      "ci95_high": 0.9171650313436984
+    },
+    "summac": {
+      "mean": -0.021867609926266594,
+      "ci95_low": -0.1187779325589945,
+      "ci95_high": 0.08223785926270648
+    },
+    "jr": {
+      "mean": 0.49583,
+      "ci95_low": 0.41999600000000004,
+      "ci95_high": 0.5716876749999997
+    },
+    "lt": {
+      "mean": 0.50417,
+      "ci95_low": 0.42831232500000005,
+      "ci95_high": 0.580004
+    },
+    "hr": {
+      "mean": 0.081666,
+      "ci95_low": 0.038333,
+      "ci95_high": 0.131666
+    },
+    "copy_ratio": {
+      "mean": 0.09570632145632146,
+      "ci95_low": 0.06271547619047618,
+      "ci95_high": 0.13249002525252526
+    },
+    "length_words": {
+      "mean": 10.01,
+      "ci95_low": 9.4,
+      "ci95_high": 10.68
+    },
+    "format_ok": {
+      "mean": 1.0,
+      "ci95_low": 1.0,
+      "ci95_high": 1.0
+    }
+  },
+  "by_dataset": {}
+}

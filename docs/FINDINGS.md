@@ -39,7 +39,7 @@
   « SummaC > 0,603 » peut entrer en tension avec notre pénalité anti-recopie.
 - Vérification prévue : la reproduction de BART (phase 1) donnera notre SummaC pour BART, à comparer à son 0,448.
   Si l'écart est grand, la configuration de FocusMed diffère de celle par défaut. On le documentera, et la partie
-  SummaC de H4 sera rapportée avec cette réserve. *(Mise à jour : la baseline de recopie ci-dessous a tranché, le critère est retiré de H4.)*
+  SummaC de H4 sera rapportée avec cette réserve. *(Mise à jour : la baseline de recopie ci-dessous a tranché, le critère est retiré de H4.) Mise à jour du 2026-11-30 : à ROUGE-L égal, notre BART obtient −0,044 sur le test contre 0,448 annoncé, et la configuration de FocusMed n'est publiée ni dans l'article ni dans son code.)*
 
 ## 2026-11-27 : une baseline qui recopie la question bat l'« état de l'art » en SummaC
 - Sur le dev (150 questions), avec notre SummaC-ZS aligné sur `summac==0.0.4` :
@@ -81,3 +81,33 @@
   transformers 5. Les paires vides reçoivent désormais 0, la convention du paquet lui-même.
 - Pour le rapport : une reproduction de la littérature sous transformers 5 peut échouer silencieusement pour cette raison.
   La loss qui monte dès le début, et non une instabilité tardive, est la signature à reconnaître.
+
+## 2026-11-30 : BART-large reproduit la référence MEDIQA 2021 (ROUGE-L 0,289 ± 0,006 contre 0,293)
+- Protocole (PROTOCOL §3) : grille de taux {1e-5, 3e-5, 5e-5} avec le seed 0, choix sur le ROUGE-L dev (greedy), puis
+  seeds 0 à 2 au taux choisi, puis **un seul** accès journalisé au test (`bart_reproduction`, fermé). Runs sur A100 40 Go,
+  autocast bf16 sur poids fp32, commit `12e80ad`. L'arrêt anticipé intervient entre 4 et 6 époques (1 à 2 min d'entraînement par run).
+- Test officiel MEDIQA 2021 (100 questions), moyenne ± écart-type sur 3 seeds :
+
+  | Décodage | ROUGE-1 | ROUGE-2 | ROUGE-L | BERTScore | SummaC-ZS | JR | HR | Recopie | Mots |
+  |---|---|---|---|---|---|---|---|---|---|
+  | greedy | 0,318 ± 0,008 | 0,111 ± 0,007 | **0,289 ± 0,006** | 0,911 | −0,044 | 0,467 | 0,123 | 0,067 | 9,2 |
+  | beam4 | 0,307 ± 0,012 | 0,111 ± 0,008 | 0,283 ± 0,010 | 0,909 | −0,013 | 0,451 | 0,114 | 0,106 | 8,8 |
+  | BART selon FocusMed (tableau V) | – | – | 0,293 | 0,747 | 0,448 | – | – | – | – |
+
+- **ROUGE-L** : écart de −0,004 (greedy) et de −0,010 (beam4), dans la tolérance de ±0,02 du DoD de la phase 1. L'ancre est validée.
+- **BERTScore et SummaC ne sont pas comparables** à ceux de FocusMed. Leur article n'en donne pas la configuration (modèle et
+  rescaling pour BERTScore, modèle NLI et granularité pour SummaC-ZS). Leur code publié (`github.com/DUT-LiuChao/FocusMed`) ne
+  calcule ni ROUGE, ni BERTScore, ni SummaC, et ses dépendances ne contiennent ni `bert-score` ni `summac`. Nos valeurs suivent
+  les configurations par défaut : BERTScore roberta-large couche 17 sans rescaling ; SummaC-ZS vitc par phrases, aligné à 1e-6
+  sur `summac==0.0.4`. Un écart SummaC de 0,49 à ROUGE-L égal ne peut venir que d'un calcul différent. H4 ne dépend déjà plus de SummaC.
+- Provenance : la note du tableau V de FocusMed indique que certaines baselines ont été relancées, faute de split fixe pour MeQSum.
+  Pour les chiffres MEDIQA de BART, l'article ne dit pas s'ils ont été relancés ou repris d'ailleurs.
+- **Le choix du taux est peu discriminant** : ROUGE-L dev de 0,407 (1e-5), 0,388 (3e-5) et 0,401 (5e-5) avec un seul seed, alors
+  que les 3 seeds à 1e-5 vont de 0,390 à 0,407. 1e-5 est aussi le bas de la grille. La grille était fixée à l'avance, on la garde
+  et on le note comme limite.
+- Beam4 bat greedy sur le dev (0,415 contre 0,398) mais pas sur le test (0,283 contre 0,289) : c'est dans le bruit des seeds.
+- **Point de départ pour la suite** : sur le test, BART garde 47 % du jargon essentiel (JR = 0,467 ; 0,63 sur le dev), et 12 % de
+  ses termes de jargon ne figurent ni dans la question ni dans la référence (HR = 0,12). C'est la marge que vise la récompense.
+  JR reste indulgent, puisque l'extracteur a un rappel de 0,63.
+- Preuves : `results/phase1_bart/` (manifestes, prédictions, scores par exemple), `reports/sft/bart_lr_selection.json`,
+  `reports/sft/bart_dev.md`, `reports/sft/bart_test_reproduction.json`, `reports/test_ledger.jsonl`.

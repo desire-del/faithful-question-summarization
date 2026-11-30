@@ -43,7 +43,7 @@
 - [ ] Vérification de l'extracteur sur 30 résumés annotés à la main (`scripts/validation/summary_annotation.py`, **ton annotation**).
 - [x] `generate.py` (HF, best-of-N avec R_free), `metrics.py` (SummaC aligné sur la référence à 1e-6), `stats.py`, `score.py`, test lock. vLLM : avec le cluster.
 - [x] Test de fumée de bout en bout en CI (CPU).
-- [ ] **Ancre** : BART-large SFT × 3 seeds, puis **un** accès journalisé au test pour la reproduction (`notebooks/colab/01_bart_anchor.ipynb`).
+- [x] **Ancre** : BART-large SFT × 3 seeds, puis **un** accès journalisé au test pour la reproduction (`notebooks/colab/01_bart_anchor.ipynb`). ROUGE-L test **0,289 ± 0,006** contre 0,293 : DoD tenu (FINDINGS du 2026-11-30).
 - [ ] **Go/no-go du cluster** (reporté depuis la phase 0, voir GO_NO_GO.md) : à faire avant le bake-off.
 - [ ] **Bake-off** (≤ 1 jour, **dernière tâche de la phase**) : Qwen3.8-27B vs Gemma 4 31B vs MedGemma 27B en few-shot sur le dev → décision selon la règle d'ADR-001 §5.
 

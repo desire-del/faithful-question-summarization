@@ -1,0 +1,42 @@
+{
+  "model": "facebook/bart-large@cb48c1365bd826bd521f650dc2e0940aee54720c",
+  "checkpoint": "/content/faithqs-runs/bart_lr5e-05_s0/model",
+  "split": "dev",
+  "decoding": {
+    "name": "greedy",
+    "max_new_tokens": 64,
+    "do_sample": false,
+    "num_beams": 1,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "num_return_sequences": 1
+  },
+  "prompt_version": "v1",
+  "n": 150,
+  "provenance": {
+    "timestamp_utc": "2026-11-30T00:10:04+00:00",
+    "git": {
+      "commit": "12e80ade534f7df136882e8215e93a4246d726ba",
+      "dirty": false
+    },
+    "config_hash": null,
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "packages": {
+      "faithqs": "0.0.1",
+      "torch": "2.14.1+cu130",
+      "transformers": "5.24.1",
+      "trl": "1.19.0",
+      "peft": "0.22.0",
+      "accelerate": "1.16.0",
+      "vllm": null
+    },
+    "gpu": {
+      "name": "NVIDIA A100-SXM4-40GB",
+      "count": 1,
+      "memory_gb": 39.49,
+      "cuda": "13.0",
+      "bf16": true
+    }
+  }
+}

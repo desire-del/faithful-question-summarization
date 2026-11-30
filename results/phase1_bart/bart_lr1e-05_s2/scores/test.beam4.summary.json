@@ -1,0 +1,84 @@
+{
+  "predictions": "/content/faithqs-runs/bart_lr1e-05_s2/predictions/test.beam4.jsonl",
+  "config": {
+    "split": "test",
+    "metrics": [
+      "rouge",
+      "bertscore",
+      "summac",
+      "jargon",
+      "copy"
+    ],
+    "bertscore": {
+      "package": "bert-score",
+      "version": "0.3.12",
+      "lang": "en",
+      "model": "roberta-large",
+      "layer": 17,
+      "empty_pairs_scored_zero": 0
+    },
+    "summac": {
+      "model": "tals/albert-xlarge-vitaminc-mnli",
+      "revision": "3082ba54344bd9ddada2be1c5e9b4131721d2a5d"
+    },
+    "extractor": "openmed_plus_procedures"
+  },
+  "overall": {
+    "rouge1": {
+      "mean": 0.2997257486162874,
+      "ci95_low": 0.2681519006540494,
+      "ci95_high": 0.3313154400411728
+    },
+    "rouge2": {
+      "mean": 0.10511110387934487,
+      "ci95_low": 0.08108154951089576,
+      "ci95_high": 0.1308837205708527
+    },
+    "rougeL": {
+      "mean": 0.2800785109763455,
+      "ci95_low": 0.25005410333525,
+      "ci95_high": 0.31025161972567367
+    },
+    "bertscore": {
+      "mean": 0.9090187728404999,
+      "ci95_low": 0.9038580549955367,
+      "ci95_high": 0.9140487459599972
+    },
+    "summac": {
+      "mean": -0.03444813202833757,
+      "ci95_low": -0.13532227320934181,
+      "ci95_high": 0.07082563529245088
+    },
+    "jr": {
+      "mean": 0.43833,
+      "ci95_low": 0.364161,
+      "ci95_high": 0.51333
+    },
+    "lt": {
+      "mean": 0.56167,
+      "ci95_low": 0.48667,
+      "ci95_high": 0.635839
+    },
+    "hr": {
+      "mean": 0.081666,
+      "ci95_low": 0.038333,
+      "ci95_high": 0.131666
+    },
+    "copy_ratio": {
+      "mean": 0.09742460317460316,
+      "ci95_low": 0.05799990079365079,
+      "ci95_high": 0.14297341269841268
+    },
+    "length_words": {
+      "mean": 8.46,
+      "ci95_low": 8.01,
+      "ci95_high": 8.97
+    },
+    "format_ok": {
+      "mean": 1.0,
+      "ci95_low": 1.0,
+      "ci95_high": 1.0
+    }
+  },
+  "by_dataset": {}
+}

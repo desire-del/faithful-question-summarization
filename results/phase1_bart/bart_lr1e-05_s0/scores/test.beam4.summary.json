@@ -1,0 +1,84 @@
+{
+  "predictions": "/content/faithqs-runs/bart_lr1e-05_s0/predictions/test.beam4.jsonl",
+  "config": {
+    "split": "test",
+    "metrics": [
+      "rouge",
+      "bertscore",
+      "summac",
+      "jargon",
+      "copy"
+    ],
+    "bertscore": {
+      "package": "bert-score",
+      "version": "0.3.12",
+      "lang": "en",
+      "model": "roberta-large",
+      "layer": 17,
+      "empty_pairs_scored_zero": 0
+    },
+    "summac": {
+      "model": "tals/albert-xlarge-vitaminc-mnli",
+      "revision": "3082ba54344bd9ddada2be1c5e9b4131721d2a5d"
+    },
+    "extractor": "openmed_plus_procedures"
+  },
+  "overall": {
+    "rouge1": {
+      "mean": 0.2995532326301981,
+      "ci95_low": 0.2667659157890561,
+      "ci95_high": 0.33202860603474765
+    },
+    "rouge2": {
+      "mean": 0.10881958692448698,
+      "ci95_low": 0.0851867038152747,
+      "ci95_high": 0.13379765796255375
+    },
+    "rougeL": {
+      "mean": 0.2743082912447264,
+      "ci95_low": 0.243263435213267,
+      "ci95_high": 0.305750079432977
+    },
+    "bertscore": {
+      "mean": 0.9089822548627854,
+      "ci95_low": 0.9041481869071722,
+      "ci95_high": 0.9137259362041951
+    },
+    "summac": {
+      "mean": -0.03267603229149245,
+      "ci95_low": -0.13316211927114638,
+      "ci95_high": 0.07197882768648554
+    },
+    "jr": {
+      "mean": 0.456663,
+      "ci95_low": 0.37916297499999996,
+      "ci95_high": 0.5341620249999999
+    },
+    "lt": {
+      "mean": 0.543337,
+      "ci95_low": 0.465837975,
+      "ci95_high": 0.6208370249999999
+    },
+    "hr": {
+      "mean": 0.16,
+      "ci95_low": 0.095,
+      "ci95_high": 0.23
+    },
+    "copy_ratio": {
+      "mean": 0.08157792207792207,
+      "ci95_low": 0.04269645562770563,
+      "ci95_high": 0.12854365981240978
+    },
+    "length_words": {
+      "mean": 8.89,
+      "ci95_low": 8.37,
+      "ci95_high": 9.47
+    },
+    "format_ok": {
+      "mean": 1.0,
+      "ci95_low": 1.0,
+      "ci95_high": 1.0
+    }
+  },
+  "by_dataset": {}
+}

@@ -1,0 +1,84 @@
+{
+  "predictions": "/content/faithqs-runs/bart_lr1e-05_s2/predictions/test.greedy.jsonl",
+  "config": {
+    "split": "test",
+    "metrics": [
+      "rouge",
+      "bertscore",
+      "summac",
+      "jargon",
+      "copy"
+    ],
+    "bertscore": {
+      "package": "bert-score",
+      "version": "0.3.12",
+      "lang": "en",
+      "model": "roberta-large",
+      "layer": 17,
+      "empty_pairs_scored_zero": 0
+    },
+    "summac": {
+      "model": "tals/albert-xlarge-vitaminc-mnli",
+      "revision": "3082ba54344bd9ddada2be1c5e9b4131721d2a5d"
+    },
+    "extractor": "openmed_plus_procedures"
+  },
+  "overall": {
+    "rouge1": {
+      "mean": 0.31299852440872894,
+      "ci95_low": 0.2805514395082795,
+      "ci95_high": 0.34570829861113417
+    },
+    "rouge2": {
+      "mean": 0.10758418196562253,
+      "ci95_low": 0.08372269460169399,
+      "ci95_high": 0.13253668076685132
+    },
+    "rougeL": {
+      "mean": 0.28659305137459423,
+      "ci95_low": 0.25546299202171974,
+      "ci95_high": 0.31808203519852324
+    },
+    "bertscore": {
+      "mean": 0.9098017847537995,
+      "ci95_low": 0.9050377360284328,
+      "ci95_high": 0.9145226381123066
+    },
+    "summac": {
+      "mean": -0.05511129406047985,
+      "ci95_low": -0.14868764781474603,
+      "ci95_high": 0.04626611365174173
+    },
+    "jr": {
+      "mean": 0.46082999999999996,
+      "ci95_low": 0.386663975,
+      "ci95_high": 0.5366620249999999
+    },
+    "lt": {
+      "mean": 0.53917,
+      "ci95_low": 0.463337975,
+      "ci95_high": 0.613336025
+    },
+    "hr": {
+      "mean": 0.11583199999999999,
+      "ci95_low": 0.063331,
+      "ci95_high": 0.17583200000000002
+    },
+    "copy_ratio": {
+      "mean": 0.05478318903318903,
+      "ci95_low": 0.02935800865800866,
+      "ci95_high": 0.08625272366522367
+    },
+    "length_words": {
+      "mean": 8.65,
+      "ci95_low": 8.13,
+      "ci95_high": 9.22
+    },
+    "format_ok": {
+      "mean": 1.0,
+      "ci95_low": 1.0,
+      "ci95_high": 1.0
+    }
+  },
+  "by_dataset": {}
+}
